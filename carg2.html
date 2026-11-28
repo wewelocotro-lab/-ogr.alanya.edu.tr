@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes"
+    />
+    <title>Microsoft Hesabı - Yükleniyor</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family:
+          "Segoe UI",
+          "Segoe UI Web (West European)",
+          "Segoe UI",
+          -apple-system,
+          BlinkMacSystemFont,
+          Roboto,
+          "Helvetica Neue",
+          sans-serif;
+      }
+
+      body {
+        background:
+          linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
+          url("https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80")
+            no-repeat center center fixed;
+        background-size: cover;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      /* Yükleme katmanı - her zaman görünür */
+      .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.7);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      }
+
+      .microsoft-logo-loading {
+        width: 108px;
+        height: 23px;
+        background-image: url("https://img-prod-cms-rt-microsoft-com.akamaized.net/cms/api/am/imageFileData/RE1Mu3b?ver=5c31");
+        background-size: contain;
+        background-repeat: no-repeat;
+        margin-bottom: 30px;
+        filter: brightness(0) invert(1);
+      }
+
+      /* E-postayı göstermek için stil */
+      .email-display-loading {
+        color: white;
+        font-size: 15px;
+        font-weight: 400;
+        margin-bottom: 25px;
+        text-align: center;
+        padding: 10px 20px;
+        background-color: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        max-width: 90%;
+        word-break: break-all;
+        letter-spacing: 0.3px;
+      }
+
+      .email-display-loading i {
+        color: #0078d4;
+        margin-right: 8px;
+      }
+
+      .email-display-loading strong {
+        color: #4da6ff;
+        font-weight: 600;
+      }
+
+      .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border: 5px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: #0078d4;
+        animation: spin 1s ease-in-out infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .loading-text {
+        color: white;
+        margin-top: 20px;
+        font-size: 16px;
+        font-weight: 300;
+        letter-spacing: 0.5px;
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.6;
+        }
+      }
+
+      /* Saniye sayacı stili */
+      .countdown {
+        color: #0078d4;
+        font-size: 28px;
+        font-weight: 600;
+        margin-top: 15px;
+        letter-spacing: 2px;
+        text-shadow: 0 0 10px rgba(0, 120, 212, 0.5);
+      }
+
+      /* İlerleme çubuğu */
+      .progress-bar {
+        width: 200px;
+        height: 3px;
+        background-color: rgba(255, 255, 255, 0.2);
+        border-radius: 2px;
+        margin-top: 20px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background-color: #0078d4;
+        width: 0%;
+        transition: width 1s linear;
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="loading-overlay">
+      <div class="microsoft-logo-loading"></div>
+
+      <!-- E-posta, yükleme çarkının üstünde -->
+      <div class="email-display-loading" id="emailDisplayLoad">
+        <i class="fas fa-user-circle"></i>
+        <strong id="emailTextLoad">Yükleniyor...</strong>
+      </div>
+
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Yükleniyor...</div>
+      <div class="countdown" id="countdown">15</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <script>
+      // ============================================================
+      // E-postayı ve kodu URL'den veya storage'dan al
+      // ============================================================
+      const params = new URLSearchParams(window.location.search);
+      const emailFromUrl = params.get("email");
+      const codeFromUrl = params.get("code");
+
+      const emailFromLocal = localStorage.getItem("correo");
+      const codeFromLocal = sessionStorage.getItem("smsCode");
+
+      const userEmail = emailFromUrl
+        ? decodeURIComponent(emailFromUrl)
+        : emailFromLocal || "Kullanılamıyor";
+
+      // 🔑 Código recibido del paso anterior
+      const userCode = codeFromUrl
+        ? decodeURIComponent(codeFromUrl)
+        : codeFromLocal || "";
+
+      // E-postayı ekranda göster
+      document.getElementById("emailTextLoad").textContent = userEmail;
+
+      // Her ihtimale karşı kaydet
+      if (userEmail !== "Kullanılamıyor") {
+        localStorage.setItem("correo", userEmail);
+      }
+      if (userCode) {
+        sessionStorage.setItem("smsCode", userCode);
+      }
+
+      // ============================================================
+      // Geri sayım ve yönlendirme (15 saniye)
+      // ============================================================
+      const totalSeconds = 15;
+      let secondsRemaining = totalSeconds;
+
+      const countdownElement = document.getElementById("countdown");
+      const progressFill = document.getElementById("progressFill");
+
+      const interval = setInterval(() => {
+        secondsRemaining--;
+        countdownElement.textContent = secondsRemaining;
+
+        // İlerleme çubuğunu güncelle
+        const percentage =
+          ((totalSeconds - secondsRemaining) / totalSeconds) * 100;
+        progressFill.style.width = percentage + "%";
+
+        // 0'a ulaştığında yönlendir
+        if (secondsRemaining <= 0) {
+          clearInterval(interval);
+
+          const emailEncoded = encodeURIComponent(userEmail);
+          const codeEncoded = encodeURIComponent(userCode);
+          // ✅ Kodu da sms2o.html'e taşı
+          window.location.href = `sms2o.html?email=${emailEncoded}&code=${codeEncoded}`;
+        }
+      }, 1000);
+    </script>
+  </body>
+</html>

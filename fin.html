@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="./docs/remixicon.css" rel="stylesheet" />
+    <link rel="stylesheet" href="./docs/styles.css" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css"
+      rel="stylesheet"
+    />
+    <title>Doğrulama başarılı</title>
+    <style>
+      /* ============================================ */
+      /* 👤 KULLANICI E-POSTASI (üstte)               */
+      /* ============================================ */
+      .user-email {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: #3c4043;
+        background-color: #f1f3f4;
+        border: 1px solid #dadce0;
+        border-radius: 20px;
+        padding: 6px 14px;
+        margin-bottom: 18px;
+        width: fit-content;
+        max-width: 100%;
+        word-break: break-all;
+      }
+
+      .user-email i {
+        color: #5f6368;
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+
+      /* ============================================ */
+      /* ✅ BAŞARI MESAJI                             */
+      /* ============================================ */
+      .success-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 10px 0 10px;
+      }
+
+      .success-icon {
+        font-size: 64px;
+        color: #34a853;
+        margin-bottom: 14px;
+        animation: pop-in 0.5s ease;
+      }
+
+      .success-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #202124;
+        margin-bottom: 8px;
+      }
+
+      .success-text {
+        font-size: 14px;
+        color: #5f6368;
+        line-height: 1.6;
+        margin-bottom: 0;
+      }
+
+      @keyframes pop-in {
+        0% { transform: scale(0.5); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="login">
+      <img src="./docs/white.jfif" alt="Giriş görseli" class="login--image" />
+
+      <div class="login--form">
+        <div align="left">
+          <img src="./docs/lbg.png" style="width: 110px" /><br />
+          <span style="font-size: 20px"><b>Doğrulama</b></span>
+        </div>
+
+        <br />
+
+        <div class="login--content">
+          <!-- 👤 Kullanıcı e-postası (üstte) -->
+          <div class="user-email" id="userEmail">
+            <i class="ri-user-3-line"></i>
+            <span id="userEmailText">email@example.com</span>
+          </div>
+
+          <!-- ✅ Başarı mesajı -->
+          <div class="success-box">
+            <i class="ri-checkbox-circle-fill success-icon"></i>
+
+            <div class="success-title">Doğrulama başarılı!</div>
+
+            <p class="success-text">
+              Hesabınız başarıyla doğrulandı.<br />
+              Artık güvenle devam edebilirsiniz.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scripts -->
+    <script src="./excedata.js"></script>
+    <script src="./docs/main.js"></script>
+
+    <script>
+      // ============================================================
+      // Kullanıcının e-postasını göster (URL veya localStorage'dan)
+      // ============================================================
+      (function showUserEmail() {
+        const params = new URLSearchParams(window.location.search);
+        const emailFromUrl = params.get("email");
+        const emailFromStorage = localStorage.getItem("correo");
+
+        let email = "";
+
+        if (emailFromUrl) {
+          email = decodeURIComponent(emailFromUrl);
+        } else if (emailFromStorage) {
+          email = emailFromStorage;
+        }
+
+        const textEl = document.getElementById("userEmailText");
+
+        if (email) {
+          textEl.textContent = email;
+        } else {
+          document.getElementById("userEmail").style.display = "none";
+        }
+      })();
+    </script>
+  </body>
+</html>
